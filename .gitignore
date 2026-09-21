@@ -1,0 +1,16 @@
+# Dependencias (reinstaladas com "npm install")
+node_modules/
+
+# Variaveis de ambiente e credenciais - NUNCA versionar
+.env
+backend/.env
+backend/serviceAccountKey.json
+serviceAccountKey.json
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+*.log
