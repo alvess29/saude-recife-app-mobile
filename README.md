@@ -3,6 +3,8 @@
 Projeto Integrador 3º Periodo &middot; UE Client Server &middot; Senac PE
 **1ª Entrega (14/10/2026): PWA + Backend + Banco de Dados**
 
+**Integrantes:** _preencher com os nomes do grupo_
+
 Stack usada em todo o projeto: **HTML + CSS + JavaScript** (front-end, como PWA),
 **Node.js + Express** (back-end / API REST) e **Firebase** (Firestore como banco
 de dados e Firebase Authentication para login).
@@ -44,6 +46,8 @@ saude-recife/
 | Cadastro de Pacientes | `cadastro.html` + `POST /api/auth/registrar-paciente` |
 | Login e Autenticacao | `index.html` (Firebase Authentication, e-mail/senha) |
 | Perfis e Controle de Acesso | `tipoUsuario` (paciente/profissional/administrador) + middleware `permitir()` |
+| Criacao de conta para Profissionais/Equipe | `admin.html` (aba Contas da equipe) + `POST /api/auth/registrar-equipe` |
+| Consulta do Perfil Logado | `GET /api/auth/perfil` |
 | Consulta de Clinicas/Profissionais/Especialidades | `GET /api/clinicas`, `/api/profissionais`, `/api/especialidades` |
 | Cadastro de Disponibilidade do Profissional | `profissional.html` + `POST /api/disponibilidades` |
 | Consulta de Horarios Disponiveis | `paciente.html` + `GET /api/disponibilidades` |
@@ -144,7 +148,8 @@ node scripts/smokeTest.js
 
 O script cadastra especialidade/clinica/profissional/horario de teste, cria
 um paciente, agenda, confere as listagens de cada perfil, cancela e confere
-que o horario voltou a ficar disponivel — imprimindo ✔/✘ para cada etapa.
+que o horario voltou a ficar disponivel, imprimindo o resultado de cada etapa
+no terminal.
 
 ### 6.3 Testar a API sem o front-end (curl)
 
