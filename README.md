@@ -1,7 +1,7 @@
 # Saude Recife - App de Triagem e Agendamento
 
-Projeto Integrador 3º Periodo &middot; UE Client Server &middot; Senac PE
-**1ª Entrega (14/10/2026): PWA + Backend + Banco de Dados**
+Projeto Integrador 3º Periodo &middot; Senac PE
+**1ª Entrega: PWA + Backend + Banco de Dados**
 
 **Integrantes:** Ivan Roberto, Pedro Roberto, Taywan Francisco, Timóteo Batista e Filipe José.
 
