@@ -3,7 +3,7 @@
 Projeto Integrador 3º Periodo &middot; UE Client Server &middot; Senac PE
 **1ª Entrega (14/10/2026): PWA + Backend + Banco de Dados**
 
-**Integrantes:** _preencher com os nomes do grupo_
+**Integrantes:** Ivan Roberto, Pedro Roberto, Taywan Francisco, Timóteo Batista e Filipe José.
 
 Stack usada em todo o projeto: **HTML + CSS + JavaScript** (front-end, como PWA),
 **Node.js + Express** (back-end / API REST) e **Firebase** (Firestore como banco
