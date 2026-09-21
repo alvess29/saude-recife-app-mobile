@@ -1,6 +1,6 @@
 {
-  "name": "Saude Recife - Triagem e Agendamento",
-  "short_name": "Saude Recife",
+  "name": "Saúde Recife - Triagem e Agendamento",
+  "short_name": "Saúde Recife",
   "description": "Pre-triagem e agendamento de consultas em clinicas parceiras de Recife.",
   "start_url": "./index.html",
   "display": "standalone",

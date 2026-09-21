@@ -52,7 +52,7 @@ function preencherCabecalho(perfil) {
 }
 
 function rotuloTipo(tipo) {
-  const rotulos = { paciente: 'Paciente', profissional: 'Profissional de saude', administrador: 'Administrador' };
+  const rotulos = { paciente: 'Paciente', profissional: 'Profissional de saúde', administrador: 'Administrador' };
   return rotulos[tipo] || tipo;
 }
 
