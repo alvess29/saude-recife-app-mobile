@@ -1,17 +1,29 @@
 const { db } = require('../config/firebase');
 const { DISPONIBILIDADES, PROFISSIONAIS } = require('../config/collections');
+const { agoraNoFuso, horarioJaPassou } = require('../utils/fusoHorario');
+
+function paraMinutos(horario) {
+  const [hora, minuto] = horario.split(':').map(Number);
+  return hora * 60 + minuto;
+}
+
+function paraHorario(minutos) {
+  const hora = String(Math.floor(minutos / 60)).padStart(2, '0');
+  const minuto = String(minutos % 60).padStart(2, '0');
+  return `${hora}:${minuto}`;
+}
 
 async function cadastrar(req, res) {
   const { profissionalId, clinicaId, data, horaInicio, horaFim, duracaoMinutos } = req.body;
 
   if (!profissionalId || !clinicaId || !data || !horaInicio || !horaFim) {
-    return res.status(400).json({ erro: 'profissionalId, clinicaId, data, horaInicio e horaFim sao obrigatorios.' });
+    return res.status(400).json({ erro: 'profissionalId, clinicaId, data, horaInicio e horaFim são obrigatórios.' });
   }
 
   try {
     const profissionalDoc = await db.collection(PROFISSIONAIS).doc(profissionalId).get();
     if (!profissionalDoc.exists) {
-      return res.status(404).json({ erro: 'Profissional nao encontrado.' });
+      return res.status(404).json({ erro: 'Profissional não encontrado.' });
     }
 
     const disponibilidade = {
@@ -45,7 +57,9 @@ async function listar(req, res) {
     const snap = await query.get();
     let itens = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
-    
+    const hoje = agoraNoFuso().data;
+    itens = itens.filter((item) => item.data >= hoje && !(item.status === 'disponivel' && horarioJaPassou(item)));
+
     if (especialidadeId) {
       const profissionaisSnap = await db
         .collection(PROFISSIONAIS)
@@ -59,7 +73,7 @@ async function listar(req, res) {
     res.json(itens);
   } catch (erro) {
     console.error(erro);
-    res.status(500).json({ erro: 'Erro ao consultar horarios disponiveis.' });
+    res.status(500).json({ erro: 'Erro ao consultar horários disponíveis.' });
   }
 }
 
@@ -67,9 +81,9 @@ async function remover(req, res) {
   try {
     const ref = db.collection(DISPONIBILIDADES).doc(req.params.id);
     const doc = await ref.get();
-    if (!doc.exists) return res.status(404).json({ erro: 'Disponibilidade nao encontrada.' });
+    if (!doc.exists) return res.status(404).json({ erro: 'Disponibilidade não encontrada.' });
     if (doc.data().status === 'reservado') {
-      return res.status(409).json({ erro: 'Nao e possivel remover um horario ja reservado.' });
+      return res.status(409).json({ erro: 'Não é possível remover um horário já reservado.' });
     }
     await ref.delete();
     res.json({ mensagem: 'Disponibilidade removida.' });
@@ -79,4 +93,53 @@ async function remover(req, res) {
   }
 }
 
-module.exports = { cadastrar, listar, remover };
+async function cadastrarLote(req, res) {
+  const { profissionalId, clinicaId, dias, horaInicio, horaFim, duracaoMinutos } = req.body;
+
+  if (!profissionalId || !clinicaId || !Array.isArray(dias) || !dias.length || !horaInicio || !horaFim) {
+    return res.status(400).json({ erro: 'profissionalId, clinicaId, dias, horaInicio e horaFim são obrigatórios.' });
+  }
+
+  const duracao = duracaoMinutos || 30;
+  const inicioMin = paraMinutos(horaInicio);
+  const fimMin = paraMinutos(horaFim);
+
+  if (fimMin - inicioMin < duracao) {
+    return res.status(400).json({ erro: 'O intervalo informado é menor que a duração de cada horário.' });
+  }
+
+  try {
+    const profissionalDoc = await db.collection(PROFISSIONAIS).doc(profissionalId).get();
+    if (!profissionalDoc.exists) {
+      return res.status(404).json({ erro: 'Profissional não encontrado.' });
+    }
+
+    const lote = db.batch();
+    let total = 0;
+
+    dias.forEach((data) => {
+      for (let minuto = inicioMin; minuto + duracao <= fimMin; minuto += duracao) {
+        const ref = db.collection(DISPONIBILIDADES).doc();
+        lote.set(ref, {
+          profissionalId,
+          clinicaId,
+          data,
+          horaInicio: paraHorario(minuto),
+          horaFim: paraHorario(minuto + duracao),
+          duracaoMinutos: duracao,
+          status: 'disponivel',
+          criadoEm: new Date().toISOString(),
+        });
+        total += 1;
+      }
+    });
+
+    await lote.commit();
+    res.status(201).json({ mensagem: `${total} horários criados.`, total });
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: 'Erro ao cadastrar horários em lote.' });
+  }
+}
+
+module.exports = { cadastrar, listar, remover, cadastrarLote };
