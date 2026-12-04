@@ -5,7 +5,7 @@ Projeto Integrador 3º Periodo &middot; Senac PE
 
 **Integrantes:** Ivan Roberto, Timóteo Batista e Filipe José.
 
-Este repositorio contem apenas a API. O front-end (PWA) fica em um
+Este repositorio contem apenas a API. O front-end (PWA) ou em React Native fica em um
 repositorio separado: [saude-recife-frontend](https://github.com/alvess29/saude-recife-frontend) ou [saude-recife-app-mobile](https://github.com/alvess29/saude-recife-recife-app-mobile).
 Os dois precisam estar rodando ao mesmo tempo para o sistema funcionar.
 
