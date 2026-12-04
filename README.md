@@ -1,7 +1,7 @@
 # Saúde Recife — App Mobile
 
 App em React Native (Expo) do PI "Saúde na Palma da Mão". Consome a mesma API REST/Firebase já usada pelo frontend web, sem nenhuma alteração no backend.
-[saude-recife-frontend](https://github.com/alvess29/saude-recife-backend).
+[saude-recife-backend](https://github.com/alvess29/saude-recife-backend).
 
 ## Tecnologias
 
