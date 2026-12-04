@@ -19,15 +19,28 @@ de dados e Firebase Authentication para login).
 ```
 backend/
 ├── src/
-│   ├── config/        conexao com Firebase, nomes das colecoes
-│   ├── middleware/     autenticacao (verifica token) e controle de perfil
-│   ├── controllers/    regras de negocio de cada recurso
-│   ├── routes/         endpoints da API
+│   ├── config/         conexao com Firebase, nomes das colecoes
+│   ├── middleware/     autenticacao (verifica token), controle de perfil e limites de requisicao
+│   ├── modules/        um modulo por recurso (routes + controller)
+│   │   ├── auth/             login, cadastro de pacientes e contas da equipe
+│   │   ├── clinicas/         cadastro e consulta de clinicas
+│   │   ├── especialidades/   cadastro e consulta de especialidades
+│   │   ├── profissionais/    cadastro e consulta de profissionais de saude
+│   │   ├── disponibilidades/ horarios de atendimento do profissional
+│   │   ├── agendamentos/     agendar, listar e cancelar consultas
+│   │   └── triagem/          pre-triagem com IA
+│   ├── utils/          crudFactory (CRUD generico), validacoes (CPF, CNPJ, e-mail) e fusoHorario (horario de Recife)
 │   └── server.js       ponto de entrada
+├── openapi.json        documentacao da API (OpenAPI 3), exibida em /api/docs
 └── scripts/
     ├── criarAdmin.js   cria o primeiro administrador do sistema
     └── smokeTest.js    teste automatizado de ponta a ponta
 ```
+
+Cada pasta de `src/modules/` tem os mesmos dois arquivos: `<modulo>.routes.js`
+(endpoints e quem pode acessar) e `<modulo>.controller.js` (regras de negocio).
+Para criar um modulo novo, copie uma dessas pastas e registre a rota em
+`src/server.js`.
 
 As regras do Firestore (`firestore.rules`, que bloqueiam acesso direto do
 navegador) tambem ficam neste repositorio.
@@ -45,6 +58,7 @@ navegador) tambem ficam neste repositorio.
 | Criacao de conta para Profissionais/Equipe | `POST /api/auth/registrar-equipe` |
 | Cadastro de Pacientes pelo Administrador | `POST /api/auth/registrar-paciente` (mesma rota usada no autocadastro) |
 | Edicao de Dados de Pacientes pelo Administrador | `PUT /api/auth/pacientes/:id` |
+| Exclusao de Paciente pelo Administrador | `DELETE /api/auth/pacientes/:id` (remove a conta, o perfil e o cadastro; cancela as consultas confirmadas futuras e libera os horarios; consultas passadas ficam no historico) |
 | Consulta do Perfil Logado | `GET /api/auth/perfil` |
 | Consulta de Clinicas/Profissionais/Especialidades | `GET /api/clinicas`, `/api/profissionais`, `/api/especialidades` |
 | Cadastro de Disponibilidade do Profissional | `POST /api/disponibilidades` (um horário) e `POST /api/disponibilidades/lote` (vários dias e horários de uma vez) |
@@ -57,6 +71,24 @@ navegador) tambem ficam neste repositorio.
 
 Os requisitos de interface (PWA, responsividade, telas) estao documentados no
 README do [repositorio do frontend](https://github.com/alvess29/saude-recife-frontend).
+
+### Documentacao da API (Swagger)
+
+Com o backend rodando, abra **http://localhost:3000/api/docs**. A pagina mostra
+todos os endpoints (clinicas, especialidades, profissionais, pacientes,
+disponibilidades, agendamentos e triagem), os campos de cada requisicao, as
+respostas e os codigos de erro. Para testar uma rota protegida, clique em
+**Authorize** e informe o token do Firebase (`Bearer <token>`). A especificacao
+fica em `openapi.json` e deve ser atualizada quando uma rota mudar.
+
+### Seguranca e boas praticas HTTP
+
+- Todas as rotas, exceto `/api/saude`, `/api/auth/registrar-paciente` e `/api/auth/resolver-login`, exigem token validado no Firebase e perfil autorizado.
+- `helmet` define cabecalhos de seguranca e `express-rate-limit` limita requisicoes por IP (geral, cadastro e login, e triagem por IA).
+- CORS: por padrao aceita qualquer origem (bom para desenvolvimento). Em producao, defina `CORS_ORIGINS` com o endereco publicado do frontend (varios enderecos separados por virgula).
+- Validacao de entrada: e-mail, CPF (11 digitos) e CNPJ (14 digitos) invalidos retornam `400`; JSON malformado retorna `400`.
+- Codigos usados: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `429` e `500`, sempre com `{ "erro": "mensagem" }`.
+- Depois de baixar esta versao, rode `npm install` para instalar `helmet`, `express-rate-limit` e `swagger-ui-express`.
 
 ## 3. Configurar o Firebase
 
@@ -80,10 +112,16 @@ sistema funciona normalmente, só a pré-triagem fica indisponível.
 
 1. Crie uma chave gratuita em https://aistudio.google.com/apikey (só
    precisa de uma conta Google, sem cartão de crédito).
-2. No arquivo `.env` da raiz do backend, adicione:
+2. Se a pasta do backend ainda nao tem um arquivo `.env`, crie um copiando o
+   modelo (`copy .env.example .env` no Windows). No `.env`, preencha:
    ```
    GEMINI_API_KEY=sua-chave-aqui
    ```
+3. Reinicie o backend (o `.env` so e lido na inicializacao). O arquivo `.env`
+   e secreto e ja esta no `.gitignore`: nunca o envie ao GitHub.
+4. (Opcional) O modelo padrao e `gemini-3.6-flash`. Para usar outro, defina
+   `GEMINI_MODEL` no `.env`. Na hospedagem (Render), crie `GEMINI_API_KEY` e,
+   se quiser, `GEMINI_MODEL` em Environment.
 
 Essa funcionalidade usa o `fetch` nativo do Node, por isso é necessário
 **Node 18 ou superior** rodando o backend.
@@ -154,3 +192,17 @@ curl -X POST "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassw
 
 O checklist passo a passo que cobre os dois repositorios juntos esta no
 README do [frontend](https://github.com/alvess29/saude-recife-frontend).
+
+## 7. Publicar no Render
+
+1. No Render, crie um **Web Service** ligado ao repositorio `saude-recife-backend` (branch `main`).
+2. Configuracao: Runtime **Node**, Build Command `npm install`, Start Command `npm start` e Health Check Path `/api/saude`.
+3. Em **Environment**, crie as variaveis:
+   - `FIREBASE_SERVICE_ACCOUNT_JSON`: conteudo do `serviceAccountKey.json` em uma unica linha. Para gerar, rode na pasta do backend: `node -e "console.log(JSON.stringify(require('./serviceAccountKey.json')))"`.
+   - `GEMINI_API_KEY`: chave da pre-triagem por IA.
+   - `CORS_ORIGINS`: endereco publicado do frontend, sem barra no final (ex.: `https://saude-recife.netlify.app`).
+4. Depois do deploy, teste `https://SEU-SERVICO.onrender.com/api/saude` e a documentacao em `/api/docs`.
+
+Servicos gratuitos costumam hibernar depois de um tempo sem uso, e a primeira
+chamada demora. Abra a URL da API alguns minutos antes de uma apresentacao.
+

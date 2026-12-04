@@ -1,183 +1,74 @@
-# Saude Recife - App de Triagem e Agendamento
+# Saúde Recife — App Mobile
 
-Projeto Integrador 3º Periodo &middot; Senac PE
-**1ª Entrega: PWA + Backend + Banco de Dados**
+App em React Native (Expo) do PI "Saúde na Palma da Mão". Consome a mesma API REST/Firebase já usada pelo frontend web, sem nenhuma alteração no backend.
 
-**Integrantes:** Ivan Roberto, Pedro Roberto, Taywan Francisco, Timóteo Batista e Filipe José.
+## Tecnologias
 
-Stack usada em todo o projeto: **HTML + CSS + JavaScript** (front-end, como PWA),
-**Node.js + Express** (back-end / API REST) e **Firebase** (Firestore como banco
-de dados e Firebase Authentication para login).
+- React Native + Expo (SDK 58)
+- React Navigation (bottom tabs + native stack)
+- Design do frontend web antigo: cores #0B5D5D e #E8734A, fontes Zilla Slab e Inter
+- Firebase JS SDK (Auth, com persistência em AsyncStorage)
+- Expo Notifications (lembrete local de consulta)
 
----
+## Pré-requisitos
 
-## 1. Estrutura do projeto
+- Node.js 22.13 ou superior (exigência do React Native 0.88)
+- App "Expo Go" no celular, ou um emulador Android/iOS
+- O backend do Saúde Recife rodando (`cd backend && npm start`)
 
-```
-saude-recife/
-├── backend/              API REST (Node.js + Express + Firebase Admin SDK)
-│   ├── src/
-│   │   ├── config/        conexao com Firebase, nomes das colecoes
-│   │   ├── middleware/     autenticacao (verifica token) e controle de perfil
-│   │   ├── controllers/    regras de negocio de cada recurso
-│   │   ├── routes/         endpoints da API
-│   │   └── server.js       ponto de entrada
-│   └── scripts/
-│       └── criarAdmin.js   cria o primeiro administrador do sistema
-├── frontend/              PWA (HTML/CSS/JS puro, sem framework)
-│   ├── index.html          login
-│   ├── cadastro.html       cadastro de paciente
-│   ├── paciente.html       area do paciente (buscar, agendar, cancelar)
-│   ├── profissional.html   area do profissional (cadastrar horarios, ver agenda)
-│   ├── admin.html          painel administrativo (cadastros e gestao)
-│   ├── manifest.json / sw.js  configuracao PWA
-│   ├── css/style.css
-│   └── js/                 firebase-config.js, firebase-init.js, api.js, auth-guard.js + 1 js por pagina
-└── firestore.rules        regras do Firestore (bloqueia acesso direto do navegador)
-```
+## Como rodar
 
-## 2. Requisitos da 1ª Entrega atendidos
-
-| Requisito do slide | Onde esta implementado |
-|---|---|
-| Cadastro de Clinicas | `admin.html` (aba Clinicas) + `POST /api/clinicas` |
-| Cadastro de Profissionais de Saude | `admin.html` (aba Profissionais) + `POST /api/profissionais` |
-| Cadastro de Especialidades | `admin.html` (aba Especialidades) + `POST /api/especialidades` |
-| Cadastro de Pacientes | `cadastro.html` + `POST /api/auth/registrar-paciente` |
-| Login e Autenticacao | `index.html` (Firebase Authentication, e-mail/senha) |
-| Perfis e Controle de Acesso | `tipoUsuario` (paciente/profissional/administrador) + middleware `permitir()` |
-| Criacao de conta para Profissionais/Equipe | `admin.html` (aba Contas da equipe) + `POST /api/auth/registrar-equipe` |
-| Consulta do Perfil Logado | `GET /api/auth/perfil` |
-| Consulta de Clinicas/Profissionais/Especialidades | `GET /api/clinicas`, `/api/profissionais`, `/api/especialidades` |
-| Cadastro de Disponibilidade do Profissional | `profissional.html` + `POST /api/disponibilidades` |
-| Consulta de Horarios Disponiveis | `paciente.html` + `GET /api/disponibilidades` |
-| Agendamento de Consulta | `paciente.html` + `POST /api/agendamentos` |
-| Gerenciamento de Agendamentos | abas "Meus agendamentos" / "Minha agenda" / "Agendamentos" (admin) |
-| Cancelamento de Agendamento | `PATCH /api/agendamentos/:id/cancelar` |
-| Gerenciamento Administrativo | `admin.html` (todas as abas) |
-| Integracao Client-Server (API REST + JSON) | `frontend/js/api.js` &harr; `backend/src/routes` |
-| Persistencia em Banco de Dados | Firebase Firestore |
-| Interface Responsiva e Acessivel | CSS com foco visivel, alvos de toque >= 44px, layout fluido, `prefers-reduced-motion` |
-
-## 3. Configurar o Firebase
-
-1. Crie um projeto em https://console.firebase.google.com
-2. Ative **Authentication > Sign-in method > E-mail/senha**.
-3. Ative **Firestore Database** (modo producao).
-4. Em *Configuracoes do projeto > Contas de servico*, gere uma chave privada
-   (arquivo JSON) e salve como `backend/serviceAccountKey.json`.
-5. Em *Configuracoes do projeto > Geral > Seus apps*, crie um app Web e copie
-   as chaves para `frontend/js/firebase-config.js`.
-6. Publique as regras de `firestore.rules` (bloqueiam acesso direto do
-   navegador; toda escrita/leitura passa pela API, que usa o Admin SDK).
-
-## 4. Rodar o backend
-
-O arquivo `.env` e **opcional**: se voce colocou `serviceAccountKey.json`
-dentro de `backend/` (passo 4 acima), o backend encontra ele sozinho.
+Descompacte o zip e entre na pasta que contém o `package.json` (ela se chama `app-mobile`). Rodar os comandos em outra pasta causa o erro "package.json does not exist".
 
 ```bash
-cd backend
+cd app-mobile
 npm install
-node scripts/criarAdmin.js "Seu Nome" admin@saude-recife.com SenhaForte123
-npm start
 ```
 
-Se der erro `credenciais do Firebase nao encontradas`, confira se o arquivo
-esta exatamente em `backend/serviceAccountKey.json` (mesmo nivel do
-`package.json`, nome exato, extensao `.json`).
+Antes de iniciar, ajuste a URL da API em `src/api/config.js`:
 
-A API sobe em `http://localhost:3000`. Teste com `GET http://localhost:3000/api/saude`.
-
-## 5. Rodar o frontend
-
-O front-end e HTML/CSS/JS puro (PWA). Basta servir a pasta `frontend/` com
-qualquer servidor estatico, por exemplo:
+- **Emulador Android**: `http://10.0.2.2:3000/api` (já é o valor padrão)
+- **Celular físico**: `http://SEU_IP_NA_REDE:3000/api` (ex.: `http://192.168.0.10:3000/api`)
+- **Backend publicado**: a URL pública da API
 
 ```bash
-cd frontend
-npx serve .
-# ou: python3 -m http.server 5500
+npx expo start
 ```
 
-Abra o endereco indicado no navegador. Entre com o e-mail/senha do
-administrador criado no passo anterior para acessar `admin.html` e cadastrar
-clinicas, especialidades e profissionais. Pacientes se cadastram sozinhos em
-`cadastro.html`.
+Para abrir no navegador, pressione `w` no terminal (a URL da API usa `localhost` automaticamente).
 
-## 6. Como testar
+Escaneie o QR code com o Expo Go (Android) ou a câmera (iOS), ou pressione `a`/`i` para abrir num emulador.
 
-### 6.1 Teste manual (checklist)
+## Estrutura
 
-Com o backend rodando (`npm start`) e o front-end servido (passo 5), siga esta
-sequencia — ela cobre todos os requisitos da 1ª Entrega:
-
-1. Abra `admin.html`, entre com o administrador criado no bootstrap.
-2. Aba **Especialidades**: cadastre 1 ou 2 (ex.: "Ortopedia", "Clinica Geral").
-3. Aba **Clinicas**: cadastre 1 clinica.
-4. Aba **Profissionais**: cadastre 1 profissional, marcando a especialidade e a clinica.
-5. Aba **Contas da equipe**: crie uma conta de login vinculada a esse profissional.
-6. Saia (Sair) e entre com o e-mail/senha dessa conta em `index.html` — deve cair em `profissional.html`.
-7. Aba **Cadastrar horarios**: cadastre um horario para amanha.
-8. Saia e abra `cadastro.html` para criar um paciente novo.
-9. Como paciente, va em **Agendar consulta**, filtre pela especialidade cadastrada e confirme que o horario aparece. Clique em **Agendar**.
-10. Va em **Meus agendamentos** e confirme que a consulta aparece como "Confirmado".
-11. Clique em **Cancelar** e confirme que o status muda para "Cancelado".
-12. Volte como administrador e confira, na aba **Agendamentos**, que o mesmo registro aparece com status "Cancelado".
-13. Volte como profissional e confira que o horario voltou a aparecer como "Disponivel" em **Cadastrar horarios**.
-
-### 6.2 Teste automatizado (smoke test)
-
-Depois do backend estar rodando com Firebase real configurado, existe um
-script que executa esse mesmo fluxo via linha de comando (mais rapido para
-repetir a cada alteracao no codigo):
-
-```bash
-cd backend
-FIREBASE_API_KEY=SUA_WEB_API_KEY \
-ADMIN_EMAIL=admin@saude-recife.com \
-ADMIN_SENHA=SenhaForte123 \
-node scripts/smokeTest.js
+```
+src/
+  api/          cliente HTTP e configuração da URL base
+  firebase/     inicialização do Firebase Auth (mesmo projeto do frontend web)
+  contexts/      AuthContext (login, cadastro, logout, perfil)
+  navigation/    RootNavigator (auth/app) e AppTabs (abas internas)
+  screens/       telas do app
+  components/    componentes reutilizáveis (botão, campo de texto, cartões, etc.)
+  utils/         formatação de dados e lembretes locais
 ```
 
-- `FIREBASE_API_KEY` fica em *Configuracoes do projeto > Geral > Chave de API
-  da Web* no Console do Firebase (o mesmo valor que vai em `apiKey` no
-  `frontend/js/firebase-config.js`).
-- `ADMIN_EMAIL`/`ADMIN_SENHA` sao os dados do administrador criado com
-  `scripts/criarAdmin.js`.
+## Funcionalidades implementadas
 
-O script cadastra especialidade/clinica/profissional/horario de teste, cria
-um paciente, agenda, confere as listagens de cada perfil, cancela e confere
-que o horario voltou a ficar disponivel, imprimindo o resultado de cada etapa
-no terminal.
+- Cadastro e login de paciente (CPF ou e-mail), com sessão persistida
+- Consulta de clínicas, especialidades e profissionais já cadastrados
+- Busca de horários por especialidade, clínica e nome de profissional ou clínica
+- Agendamento de consulta, com lembrete local 1h antes (cancelado junto com a consulta)
+- Próximas consultas e histórico separados, com cancelamento e reagendamento
+- Três perfis, como no frontend web: o app abre a área certa conforme o `tipoUsuario` da conta
+- Administrador: clínicas, profissionais (com criação de login), especialidades, pacientes, administradores e agendamentos
+- Profissional: agenda de atendimentos confirmados e abertura/remoção de horários (geração em lote por calendário)
+- Pré-triagem por IA (chat), reaproveitando a rota `/api/triagem` já existente, com aviso de orientação inicial, botão do SAMU em emergência e redirecionamento para os horários da especialidade recomendada
+- Histórico das pré-triagens no perfil, e resumo da triagem enviado junto com a consulta (campo `observacao`)
+- Edição de perfil e logout
 
-### 6.3 Testar a API sem o front-end (curl)
+## Observações
 
-```bash
-# Rota publica
-curl http://localhost:3000/api/saude
-
-# Cadastro de paciente (nao exige token)
-curl -X POST http://localhost:3000/api/auth/registrar-paciente \
-  -H "Content-Type: application/json" \
-  -d '{"nome":"Ana Teste","email":"ana@teste.com","senha":"123456","cpf":"11122233344"}'
-```
-
-Rotas protegidas exigem `Authorization: Bearer <idToken>`. Para obter um
-`idToken` rapidamente fora do navegador, use o endpoint REST do Firebase Auth:
-
-```bash
-curl -X POST "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=SUA_WEB_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"email":"ana@teste.com","password":"123456","returnSecureToken":true}'
-```
-
-## 7. Fluxo de uso sugerido
-
-1. Administrador cadastra **especialidades**, **clinicas** e **profissionais**.
-2. Administrador cria uma **conta de acesso** para cada profissional (aba
-   "Contas da equipe"), vinculando-a ao cadastro do profissional.
-3. Profissional entra e cadastra seus **horarios disponiveis**.
-4. Paciente cria conta, busca horarios por especialidade/clinica e **agenda**.
-5. Paciente ou administrador podem **cancelar** um agendamento; o horario
-   volta a ficar disponivel automaticamente.
+- A autenticação usa o Firebase Auth diretamente (como no frontend web): o app faz login/cadastro no Firebase e envia o ID token para a API nas rotas protegidas.
+- A pré-triagem por IA depende da variável `GEMINI_API_KEY` já configurada no backend; nada precisa mudar lá.
+- O backend não tem coleção de pré-triagens; por isso o histórico fica salvo no aparelho. Se a coleção for criada no futuro, basta trocar `src/utils/triagens.js`.
+- O lembrete de consulta é uma notificação local agendada no próprio aparelho (sem servidor de push), suficiente para o item de "notificações" desta entrega.
